@@ -15,7 +15,7 @@
     "audit:prod": "npm audit --omit=dev --audit-level=high",
     "audit:all": "npm audit --audit-level=high",
     "test:cto10": "node test/cto10-http.cjs",
-    "test:unit": "node --test test/cto11-unit.cjs",
+    "test:unit": "node --test test/cto11-unit.cjs test/cto14-unit.cjs",
     "test:integration": "node test/cto10-http.cjs",
     "lint": "eslint src db-config.ts test scripts",
     "typecheck": "tsc --noEmit"

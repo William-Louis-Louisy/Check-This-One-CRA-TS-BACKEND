@@ -215,13 +215,46 @@ async function main() {
       await require("./cto10-web.cjs")({base,listId:list.id,email:alice.email,password:"Fixture456!"});
     }
 
+    // CTO-14: real controllers and real fixture DB, mail still captured locally.
+    const throttled = async (path, body, headers = {}) => {
+      const result = await request("POST", path, 429, body, undefined, headers);
+      assert.match(result.headers.get("retry-after"), /^[1-9][0-9]*$/);
+      assert.equal(result.headers.get("cache-control"), "no-store");
+      assert.deepEqual(result.json, {message:"Too many requests. Please try again later."});
+    };
+    const repeatedContact = {email:alice.email,subject:"Fixture repeat",message:"Synthetic only"};
+    await request("POST","/contact",200,repeatedContact);
+    await request("POST","/contact",200,repeatedContact);
+    const contactCount = messages.length;
+    await throttled("/CONTACT/",{...repeatedContact,email:alice.email.toUpperCase()},{"X-Forwarded-For":"192.0.2.45"});
+    assert.equal(messages.length,contactCount);
+    for(let i=0;i<2;i++) {
+      const unknown=(await request("POST","/reset-password",200,{email:"unknown@example.test",lang:"fr"})).json;
+      const known=(await request("POST","/reset-password",200,{email:alice.email,lang:"fr"})).json;
+      assert.deepEqual(unknown,known);
+    }
+    const tokenQuery = () => dataSource.getRepository(User).createQueryBuilder("u")
+      .addSelect("u.reset_password_token").where("u.id = :id",{id:alice.id}).getOne();
+    const beforeBlockedReset = await tokenQuery();
+    assert(beforeBlockedReset.reset_password_token);
+    const resetCount = messages.length;
+    await throttled("/reset-password",{email:"UNKNOWN@example.test"});
+    await throttled("/reset-password",{email:alice.email.toUpperCase()},{"X-Forwarded-For":"198.51.100.45"});
+    assert.equal(messages.length,resetCount);
+    assert.equal((await tokenQuery()).reset_password_token,beforeBlockedReset.reset_password_token);
+    for(let i=0;i<12;i++)
+      await request("POST","/login",401,{email:"throttle-fixture@example.test",password:"bad"},undefined,{"X-Forwarded-For":"192.0.2."+i});
+    await throttled("/LOGIN/",{email:"THROTTLE-fixture@example.test",password:"bad"},{"X-Forwarded-For":"198.51.100.1"});
+    await get("/session",200,root);
+    await get("/lists/getMostLiked",200);
+
     // Deliberate disconnect in the isolated lab: check both controller and auth paths.
     await dataSource.destroy();
     for (const route of ["/badges","/session"]) {
       const r = await get(route,500,root);
       assert.deepEqual(r.json,{message:"Internal server error"});
     }
-    console.log(`CTO10 HTTP: ${n} responses checked against MySQL ${version}; mail captured, no external sends.`);
+    console.log(`CTO10/14 HTTP: ${n} responses checked against MySQL ${version}; mail captured, no external sends.`);
   } finally {
     if (server) await new Promise(resolve => server.close(resolve));
     if (dataSource.isInitialized) await dataSource.destroy();

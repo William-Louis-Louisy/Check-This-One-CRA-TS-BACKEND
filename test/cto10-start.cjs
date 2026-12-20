@@ -15,7 +15,9 @@ module.exports = async function checkRuntime() {
     PATH:process.env.PATH,TZ:"UTC",NODE_ENV:"production",PORT:String(port),
     DB_HOST:"127.0.0.1",DB_PORT:process.env.DB_PORT,DB_NAME:"cto_security_test",
     DB_USER:"cto10_lab",DB_PASSWORD:process.env.DB_PASSWORD,
-    JWT_SECRET:randomBytes(32).toString("hex"),SENDGRID_API_KEY:"SG.fixture"
+    JWT_SECRET:randomBytes(32).toString("hex"),MAIL_TRANSPORT:"resend",RESEND_API_KEY:"re_fixture_only",
+    EMAIL_USER:"sender@example.test",CONTACT_EMAIL_TO:"contact@example.test",
+    FRONTEND_URL:"https://checkthisone.vercel.app"
   };
   const proc=spawn(process.execPath,["build/src/app.js"],{env,stdio:["ignore","ignore","ignore"]});
   const exit=once(proc,"exit");
