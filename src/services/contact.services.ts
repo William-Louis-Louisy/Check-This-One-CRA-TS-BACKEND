@@ -9,7 +9,9 @@ interface IContactForm {
 export const sendContactEmail = async (formData: IContactForm) => {
   try {
     const msg = {
-      to: process.env.EMAIL_USER,
+      to: process.env.MAIL_TRANSPORT === "resend"
+        ? process.env.CONTACT_EMAIL_TO?.trim()
+        : process.env.EMAIL_USER,
       from: process.env.EMAIL_USER,
       replyTo: formData.email,
       subject: formData.subject,

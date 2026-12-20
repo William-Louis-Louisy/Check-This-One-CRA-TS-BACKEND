@@ -1,4 +1,4 @@
-import { dataSource } from "../app";
+import { dataSource } from "../database/data-source";
 import { User } from "../models/user.model";
 import { Notification } from "../models/notification.model";
 import { LessThan } from "typeorm";

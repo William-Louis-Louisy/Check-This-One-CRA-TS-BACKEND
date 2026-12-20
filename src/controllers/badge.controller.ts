@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { Badge } from "../models/badge.model";
-import { dataSource } from "../app";
+import { dataSource } from "../database/data-source";
 import { checkAllBadgesForAllUsers } from "../services/badge.services";
 
 const BadgeController = {
@@ -27,7 +27,7 @@ const BadgeController = {
 
       return res.status(200).json({ badge: savedBadge });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 
@@ -39,7 +39,7 @@ const BadgeController = {
 
       return res.status(200).json({ badges });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 
@@ -56,14 +56,14 @@ const BadgeController = {
         where: { id: parseInt(badge_id) },
       });
       if (!badge) {
-        return res.status(400).json({ message: "Badge not found" });
+        return res.status(404).json({ message: "Badge not found" });
       }
 
       await badgeRepository.remove(badge);
 
       return res.status(200).json({ message: "Badge deleted" });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 
@@ -80,22 +80,10 @@ const BadgeController = {
         where: { id: parseInt(badge_id) },
       });
       if (!badge) {
-        return res.status(400).json({ message: "Badge not found" });
+        return res.status(404).json({ message: "Badge not found" });
       }
 
-      const { name, name_en, description, description_en, icon, id } = req.body;
-      if (
-        !name ||
-        !name_en ||
-        !description ||
-        !description_en ||
-        !icon ||
-        !id
-      ) {
-        return res.status(400).json({ message: "Missing badge data" });
-      }
-
-      badge.id = id;
+      const { name, name_en, description, description_en, icon } = req.body;
       badge.name = name;
       badge.name_en = name_en;
       badge.description = description;
@@ -106,7 +94,7 @@ const BadgeController = {
 
       return res.status(200).json({ badge: savedBadge });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 
@@ -117,11 +105,13 @@ const BadgeController = {
     next: NextFunction
   ) => {
     try {
-      checkAllBadgesForAllUsers();
+      void checkAllBadgesForAllUsers().catch(() => {
+        console.error("[api] Background badge verification failed");
+      });
 
       return res.status(200).json({ message: "Badges verification started" });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 
@@ -151,7 +141,7 @@ const BadgeController = {
 
   //     return res.status(200).json({ message: "Badge table dropped" });
   //   } catch (error) {
-  //     return res.status(400).json({ message: error.message });
+  //     return next(error);
   //   }
   // },
 };

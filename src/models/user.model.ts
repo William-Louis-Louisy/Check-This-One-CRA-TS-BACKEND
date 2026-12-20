@@ -8,6 +8,7 @@ import {
   JoinTable,
 } from "typeorm";
 import bcrypt from "bcrypt";
+import { UserRole } from "../middlewares/authorization.policy";
 import { List } from "./list.model";
 import { Content } from "./content.model";
 import { UnlockedBadge } from "./unlockedBadge.model";
@@ -27,8 +28,15 @@ export class User {
   @Column({ nullable: false, name: "email", unique: true })
   email: string;
 
-  @Column({ nullable: false, name: "password" })
+  @Column({ nullable: false, name: "password", select: false })
   password: string;
+
+  @Column({ type: "varchar", length: 16, default: "user" })
+  role: UserRole;
+
+  // A logout invalidates every previously issued JWT for this account.
+  @Column({ type: "int", unsigned: true, default: 0 })
+  session_version: number;
 
   @Column({ type: "longtext", nullable: true, name: "avatar" })
   avatar: string;
@@ -62,10 +70,10 @@ export class User {
   @OneToMany(() => Notification, (notification) => notification.user)
   notifications: Notification[];
 
-  @Column({ name: "reset_password_token", nullable: true })
+  @Column({ name: "reset_password_token", nullable: true, select: false })
   reset_password_token: string;
 
-  @Column({ name: "reset_password_expires", nullable: true })
+  @Column({ name: "reset_password_expires", nullable: true, select: false })
   reset_password_expires: Date;
 
   @BeforeInsert()

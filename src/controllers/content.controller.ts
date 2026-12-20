@@ -1,7 +1,6 @@
-import { dataSource } from "../app";
-import { FindManyOptions } from "typeorm";
+import { ApiError } from "../middlewares/api-error";
+import { dataSource } from "../database/data-source";
 import { User } from "../models/user.model";
-import { List } from "../models/list.model";
 import { Content } from "../models/content.model";
 import { NextFunction, Request, Response } from "express";
 
@@ -12,7 +11,7 @@ const contentController = {
       const contentId = parseInt(req.params.contentId);
       const userId = parseInt(req.params.userId);
 
-      return await dataSource.transaction(
+      const message = await dataSource.transaction(
         async (transactionalEntityManager) => {
           const userRepository = transactionalEntityManager.getRepository(User);
           const contentRepository =
@@ -29,6 +28,7 @@ const contentController = {
             }),
           ]);
 
+          if (!user || !content) throw new ApiError(404, "User or content not found");
           if (
             user?.seen_content?.filter((c) => c.id === content.id).length > 0
           ) {
@@ -42,9 +42,7 @@ const contentController = {
               contentRepository.save(content),
             ]);
 
-            return res
-              .status(200)
-              .json({ message: "Content removed from seen" });
+            return "Content removed from seen";
           }
           content.seen += 1;
           user.seen_content.push(content);
@@ -54,11 +52,12 @@ const contentController = {
             contentRepository.save(content),
           ]);
 
-          return res.status(200).json({ message: "Content added to seen" });
+          return "Content added to seen";
         }
       );
+      return res.status(200).json({ message });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 };

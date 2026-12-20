@@ -1,4 +1,6 @@
-import { dataSource } from "../app";
+import { ApiError } from "../middlewares/api-error";
+import { mediaIdentity } from "./media-identity";
+import { dataSource } from "../database/data-source";
 import { Content } from "../models/content.model";
 import { List } from "../models/list.model";
 import { User } from "../models/user.model";
@@ -11,83 +13,40 @@ import {
 
 // ADD CONTENT TO LIST
 export const addContentToListService = async (listId: number, data: any) => {
-  // Get list repository
-  const listRepository = dataSource.getRepository(List);
+  const identity = mediaIdentity(data.type, data.provider_id, data.source);
+  const updated = await dataSource.transaction("READ COMMITTED", async manager => {
+    const lists = manager.getRepository(List);
+    const locked = await lists.createQueryBuilder("list").select("list.id")
+      .where("list.id = :listId", { listId }).setLock("pessimistic_write").getOne();
+    if (!locked) throw new ApiError(404, "List not found");
 
-  // Get content repository
-  const contentRepository = dataSource.getRepository(Content);
+    // The unique generated key arbitrates concurrent insertions across different lists.
+    // Reusing an identity must not overwrite metadata or seen counters.
+    await manager.query(
+      "INSERT INTO content (provider_id, provider_id_string, title, poster_path, type, seen) " +
+      "VALUES (?, ?, ?, ?, ?, 0) ON DUPLICATE KEY UPDATE id = id",
+      [identity.provider_id, identity.provider_id_string, data.title, data.poster_path, identity.type]
+    );
+    const content = await manager.getRepository(Content).createQueryBuilder("media")
+      .where("media.identity_key = :identity", { identity: identity.key }).getOneOrFail();
+    const list = await lists.findOneByOrFail({ id: listId });
+    if (list.content.some(item => item.id === content.id)) return null;
 
-  // Create new content from data
-  const newContent = new Content();
-
-  // VERIFY IF CONTENT DOESN'T EXIST
-  const existingContent = await contentRepository.findOne({
-    where: { provider_id: data.provider_id },
+    await manager.createQueryBuilder().relation(List, "content").of(listId).add(content.id);
+    const types = new Set([...list.content.map(item => item.type), content.type]);
+    const type = types.size === 1 ? content.type : "mixed";
+    await lists.update({ id: listId }, { type });
+    return { type, creatorId: list.creator_id };
   });
-  if (existingContent) {
-    newContent.id = existingContent.id;
-    newContent.provider_id = existingContent.provider_id;
-    newContent.title = existingContent.title;
-    newContent.poster_path = existingContent.poster_path;
-    newContent.type = existingContent.type;
-    newContent.seen = existingContent.seen;
-  } else {
-    if (data.type === "youtube" || data.type === "podcast") {
-      newContent.provider_id_string = data.provider_id;
-      newContent.title = data.title;
-      newContent.poster_path = data.poster_path;
-      newContent.type = data.type;
-      newContent.seen = 0;
-    } else {
-      newContent.provider_id = data.provider_id;
-      newContent.title = data.title;
-      newContent.poster_path = data.poster_path;
-      newContent.type = data.type;
-      newContent.seen = 0;
-    }
 
-    // Save content to database
-    await contentRepository.save(newContent);
-  }
-
-  // Get list from database
-  const list = await listRepository.findOne({ where: { id: listId } });
-
-  if (!list) {
-    throw new Error(`List not found with id: ${listId}`);
-  }
-
-  // Add content to list
-  list.content.push(newContent);
-
-  // Update list type
-  const contentTypes = list.content.map((c) => c.type);
-  const uniqueContentTypes = Array.from(new Set(contentTypes));
-
-  if (uniqueContentTypes.length === 1) {
-    list.type = uniqueContentTypes[0];
-  } else {
-    list.type = "mixed";
-  }
-
-  // Save list to database
-  await listRepository.save(list);
-
-  // Check if user has new badges
-  if (list.type === "podcast") {
-    await checkPodcastAddict(list.creator_id);
-  }
-
-  if (list.type === "movie") {
-    await checkMovieBuff(list.creator_id);
-  }
-
-  if (list.type === "show") {
-    await checkSupremeBingeWatcher(list.creator_id);
-  }
-
-  if (list.type === "youtube") {
-    await checkYoutuber(list.creator_id);
+  if (!updated) return; // An identical retry is a successful no-op.
+  try {
+    if (updated.type === "podcast") await checkPodcastAddict(updated.creatorId);
+    if (updated.type === "movie") await checkMovieBuff(updated.creatorId);
+    if (updated.type === "show") await checkSupremeBingeWatcher(updated.creatorId);
+    if (updated.type === "youtube") await checkYoutuber(updated.creatorId);
+  } catch {
+    console.error("[api] Badge check failed after content was added");
   }
 };
 

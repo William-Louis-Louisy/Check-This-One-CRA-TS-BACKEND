@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
-import { dataSource } from "../app";
+import { dataSource } from "../database/data-source";
 import { List } from "../models/list.model";
 import { User } from "../models/user.model";
 import sgMail from "../middlewares/NodeMailerConfig";
@@ -103,10 +103,8 @@ export const setResetPasswordToken = async (email: string) => {
       .getRepository(User)
       .findOne({ where: { email: email } });
 
-    // If the user is not found, throw an error
-    if (!user) {
-      throw new Error("User not found");
-    }
+    // Keep the accepted reset response the same for unknown addresses.
+    if (!user) return null;
 
     // Generate a reset password token
     const reset_password_token = await generateResetPasswordToken();
@@ -159,9 +157,15 @@ export const sendResetPasswordEmail = async (
 
 export const verifyResetPasswordToken = async (token: string) => {
   try {
+    // These fields are hidden from ordinary queries by select:false.
+    // Explicitly select them only inside the reset-token verification flow.
     const user = await dataSource
       .getRepository(User)
-      .findOne({ where: { reset_password_token: token } });
+      .createQueryBuilder("user")
+      .addSelect("user.reset_password_token")
+      .addSelect("user.reset_password_expires")
+      .where("user.reset_password_token = :token", { token })
+      .getOne();
 
     if (!user) {
       return null;

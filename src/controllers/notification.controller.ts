@@ -1,7 +1,8 @@
-import { dataSource } from "../app";
+import { dataSource } from "../database/data-source";
 import { User } from "../models/user.model";
 import { NextFunction, Request, Response } from "express";
 import { Notification } from "../models/notification.model";
+import { toNotification } from "../dto/api-response.dto";
 
 const NotificationController = {
   // GET UNSEEN NOTIFICATIONS
@@ -18,9 +19,9 @@ const NotificationController = {
         where: { user: { id: parseInt(userId) }, seen: false },
       });
 
-      return res.status(200).json({ notifications: unseenNotifications });
+      return res.status(200).json({ notifications: unseenNotifications.map(toNotification) });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 
@@ -42,12 +43,12 @@ const NotificationController = {
       });
 
       const notification = await notificationRepository.findOne({
-        where: { id: parseInt(notificationId) },
+        where: { id: parseInt(notificationId), user: { id: parseInt(userId) } },
       });
 
       if (!user || !notification) {
         return res
-          .status(400)
+          .status(404)
           .json({ message: "User or notification not found" });
       }
 
@@ -58,7 +59,7 @@ const NotificationController = {
 
       return res.status(200).json({ message: "Notification updated" });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 };
