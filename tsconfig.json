@@ -2,11 +2,13 @@
   "compilerOptions": {
     "target": "es5",
     "module": "commonjs",
-    "lib": ["es6"],
+    "lib": [
+      "es6"
+    ],
     "allowJs": true,
     "outDir": "build",
     "rootDir": "",
-    "strict": false,
+    "strict": true,
     "noImplicitAny": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
@@ -15,6 +17,16 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true
   },
-  "include": ["src", "./src", "./src/*", "_tests_", "./package.json"],
-  "exclude": ["applications", "./applications", "./applications/*"]
+  "include": [
+    "src",
+    "./src",
+    "./src/*",
+    "_tests_",
+    "./package.json"
+  ],
+  "exclude": [
+    "applications",
+    "./applications",
+    "./applications/*"
+  ]
 }

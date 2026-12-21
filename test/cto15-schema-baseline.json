@@ -1,0 +1,1455 @@
+[
+  {
+    "name": "badge",
+    "columns": [
+      {
+        "name": "description",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "description_en",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "icon",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "id",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": true,
+        "generated": true,
+        "generationStrategy": "increment",
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "name",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": true,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "name_en",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": true,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      }
+    ],
+    "indices": [
+      {
+        "name": "IDX_35ed068bad78456ff543323916",
+        "columns": [
+          "name"
+        ],
+        "unique": true,
+        "where": null
+      },
+      {
+        "name": "IDX_f15780f05b171987891974fc9a",
+        "columns": [
+          "name_en"
+        ],
+        "unique": true,
+        "where": null
+      }
+    ],
+    "uniques": [],
+    "foreignKeys": []
+  },
+  {
+    "name": "content",
+    "columns": [
+      {
+        "name": "id",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": true,
+        "generated": true,
+        "generationStrategy": "increment",
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "poster_path",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "provider_id",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": true,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "provider_id_string",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": true,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "seen",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "title",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "type",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      }
+    ],
+    "indices": [],
+    "uniques": [],
+    "foreignKeys": []
+  },
+  {
+    "name": "content_lists_list",
+    "columns": [
+      {
+        "name": "contentId",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": true,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "listId",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": true,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      }
+    ],
+    "indices": [
+      {
+        "name": "IDX_0a30b28fb685dfda48e2a7de0f",
+        "columns": [
+          "contentId"
+        ],
+        "unique": false,
+        "where": null
+      },
+      {
+        "name": "IDX_38454306cca145bde341185d2f",
+        "columns": [
+          "listId"
+        ],
+        "unique": false,
+        "where": null
+      }
+    ],
+    "uniques": [],
+    "foreignKeys": [
+      {
+        "name": "FK_0a30b28fb685dfda48e2a7de0f2",
+        "columns": [
+          "contentId"
+        ],
+        "referencedTable": "content",
+        "referencedColumns": [
+          "id"
+        ],
+        "onDelete": "CASCADE",
+        "onUpdate": "CASCADE"
+      },
+      {
+        "name": "FK_38454306cca145bde341185d2f5",
+        "columns": [
+          "listId"
+        ],
+        "referencedTable": "list",
+        "referencedColumns": [
+          "id"
+        ],
+        "onDelete": "CASCADE",
+        "onUpdate": "CASCADE"
+      }
+    ]
+  },
+  {
+    "name": "list",
+    "columns": [
+      {
+        "name": "creation_date",
+        "type": "datetime",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "creator_id",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "creatorId",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": true,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "description",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "id",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": true,
+        "generated": true,
+        "generationStrategy": "increment",
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "likes",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "privacy",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "title",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "type",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": true,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      }
+    ],
+    "indices": [],
+    "uniques": [],
+    "foreignKeys": [
+      {
+        "name": "FK_b83bed21d1d68d6759d31afeda3",
+        "columns": [
+          "creatorId"
+        ],
+        "referencedTable": "user",
+        "referencedColumns": [
+          "id"
+        ],
+        "onDelete": "NO ACTION",
+        "onUpdate": "NO ACTION"
+      }
+    ]
+  },
+  {
+    "name": "list_content_content",
+    "columns": [
+      {
+        "name": "contentId",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": true,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "listId",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": true,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      }
+    ],
+    "indices": [
+      {
+        "name": "IDX_010ed03c9af5ceb8dc85e2c838",
+        "columns": [
+          "contentId"
+        ],
+        "unique": false,
+        "where": null
+      },
+      {
+        "name": "IDX_a1859c5236e05467cf11e7d1a0",
+        "columns": [
+          "listId"
+        ],
+        "unique": false,
+        "where": null
+      }
+    ],
+    "uniques": [],
+    "foreignKeys": [
+      {
+        "name": "FK_010ed03c9af5ceb8dc85e2c8389",
+        "columns": [
+          "contentId"
+        ],
+        "referencedTable": "content",
+        "referencedColumns": [
+          "id"
+        ],
+        "onDelete": "NO ACTION",
+        "onUpdate": "NO ACTION"
+      },
+      {
+        "name": "FK_a1859c5236e05467cf11e7d1a08",
+        "columns": [
+          "listId"
+        ],
+        "referencedTable": "list",
+        "referencedColumns": [
+          "id"
+        ],
+        "onDelete": "CASCADE",
+        "onUpdate": "CASCADE"
+      }
+    ]
+  },
+  {
+    "name": "list_tags_tag",
+    "columns": [
+      {
+        "name": "listId",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": true,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "tagId",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": true,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      }
+    ],
+    "indices": [
+      {
+        "name": "IDX_5ed574d15bb8f2fae4f0364acc",
+        "columns": [
+          "listId"
+        ],
+        "unique": false,
+        "where": null
+      },
+      {
+        "name": "IDX_a3c85138c2d4ead28f16b79bb0",
+        "columns": [
+          "tagId"
+        ],
+        "unique": false,
+        "where": null
+      }
+    ],
+    "uniques": [],
+    "foreignKeys": [
+      {
+        "name": "FK_5ed574d15bb8f2fae4f0364acc2",
+        "columns": [
+          "listId"
+        ],
+        "referencedTable": "list",
+        "referencedColumns": [
+          "id"
+        ],
+        "onDelete": "CASCADE",
+        "onUpdate": "CASCADE"
+      },
+      {
+        "name": "FK_a3c85138c2d4ead28f16b79bb07",
+        "columns": [
+          "tagId"
+        ],
+        "referencedTable": "tag",
+        "referencedColumns": [
+          "id"
+        ],
+        "onDelete": "CASCADE",
+        "onUpdate": "CASCADE"
+      }
+    ]
+  },
+  {
+    "name": "notification",
+    "columns": [
+      {
+        "name": "id",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": true,
+        "generated": true,
+        "generationStrategy": "increment",
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "message",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "message_en",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "seen",
+        "type": "tinyint",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "type",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": true,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "updated_at",
+        "type": "datetime",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": true,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "userId",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": true,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      }
+    ],
+    "indices": [],
+    "uniques": [],
+    "foreignKeys": [
+      {
+        "name": "FK_1ced25315eb974b73391fb1c81b",
+        "columns": [
+          "userId"
+        ],
+        "referencedTable": "user",
+        "referencedColumns": [
+          "id"
+        ],
+        "onDelete": "NO ACTION",
+        "onUpdate": "NO ACTION"
+      }
+    ]
+  },
+  {
+    "name": "tag",
+    "columns": [
+      {
+        "name": "id",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": true,
+        "generated": true,
+        "generationStrategy": "increment",
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "name",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "name_fr",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      }
+    ],
+    "indices": [],
+    "uniques": [],
+    "foreignKeys": []
+  },
+  {
+    "name": "unlocked_badge",
+    "columns": [
+      {
+        "name": "badgeId",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": true,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "id",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": true,
+        "generated": true,
+        "generationStrategy": "increment",
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "unlocked_at",
+        "type": "timestamp",
+        "length": "",
+        "default": "CURRENT_TIMESTAMP",
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "userId",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": true,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      }
+    ],
+    "indices": [],
+    "uniques": [],
+    "foreignKeys": [
+      {
+        "name": "FK_5e8d6100cb8d485799be75185a0",
+        "columns": [
+          "userId"
+        ],
+        "referencedTable": "user",
+        "referencedColumns": [
+          "id"
+        ],
+        "onDelete": "NO ACTION",
+        "onUpdate": "NO ACTION"
+      },
+      {
+        "name": "FK_965f75efb5d94dc0323a1468e4f",
+        "columns": [
+          "badgeId"
+        ],
+        "referencedTable": "badge",
+        "referencedColumns": [
+          "id"
+        ],
+        "onDelete": "NO ACTION",
+        "onUpdate": "NO ACTION"
+      }
+    ]
+  },
+  {
+    "name": "user",
+    "columns": [
+      {
+        "name": "avatar",
+        "type": "longtext",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": true,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "catchline",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": true,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "city",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": true,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "country",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": true,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "email",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": true,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "id",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": true,
+        "generated": true,
+        "generationStrategy": "increment",
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "introduction",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": true,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "password",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": false,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "reset_password_expires",
+        "type": "datetime",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": true,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": false,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "reset_password_token",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": true,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": false,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "role",
+        "type": "varchar",
+        "length": "16",
+        "default": "'user'",
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "session_version",
+        "type": "int",
+        "length": "",
+        "default": "'0'",
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": true,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "user_name",
+        "type": "varchar",
+        "length": "255",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": false,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": true,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      }
+    ],
+    "indices": [
+      {
+        "name": "IDX_d34106f8ec1ebaf66f4f8609dd",
+        "columns": [
+          "user_name"
+        ],
+        "unique": true,
+        "where": null
+      },
+      {
+        "name": "IDX_e12875dfb3b1d92d7d7c5377e2",
+        "columns": [
+          "email"
+        ],
+        "unique": true,
+        "where": null
+      }
+    ],
+    "uniques": [],
+    "foreignKeys": []
+  },
+  {
+    "name": "user_liked_lists_list",
+    "columns": [
+      {
+        "name": "listId",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": true,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "userId",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": true,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      }
+    ],
+    "indices": [
+      {
+        "name": "IDX_0dffcbe5fd3b4a6b994b931bd8",
+        "columns": [
+          "userId"
+        ],
+        "unique": false,
+        "where": null
+      },
+      {
+        "name": "IDX_bdd11c19a9a6702939d41a6521",
+        "columns": [
+          "listId"
+        ],
+        "unique": false,
+        "where": null
+      }
+    ],
+    "uniques": [],
+    "foreignKeys": [
+      {
+        "name": "FK_0dffcbe5fd3b4a6b994b931bd81",
+        "columns": [
+          "userId"
+        ],
+        "referencedTable": "user",
+        "referencedColumns": [
+          "id"
+        ],
+        "onDelete": "CASCADE",
+        "onUpdate": "CASCADE"
+      },
+      {
+        "name": "FK_bdd11c19a9a6702939d41a65210",
+        "columns": [
+          "listId"
+        ],
+        "referencedTable": "list",
+        "referencedColumns": [
+          "id"
+        ],
+        "onDelete": "NO ACTION",
+        "onUpdate": "NO ACTION"
+      }
+    ]
+  },
+  {
+    "name": "user_seen_content_content",
+    "columns": [
+      {
+        "name": "contentId",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": true,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      },
+      {
+        "name": "userId",
+        "type": "int",
+        "length": "",
+        "default": null,
+        "precision": null,
+        "scale": null,
+        "nullable": false,
+        "primary": true,
+        "generated": false,
+        "generationStrategy": null,
+        "unsigned": false,
+        "unique": false,
+        "select": true,
+        "charset": null,
+        "collation": null,
+        "enum": null
+      }
+    ],
+    "indices": [
+      {
+        "name": "IDX_0624a5b0d8ab9e3d444501d78a",
+        "columns": [
+          "userId"
+        ],
+        "unique": false,
+        "where": null
+      },
+      {
+        "name": "IDX_abf9d6280620db6bfc74a6782c",
+        "columns": [
+          "contentId"
+        ],
+        "unique": false,
+        "where": null
+      }
+    ],
+    "uniques": [],
+    "foreignKeys": [
+      {
+        "name": "FK_0624a5b0d8ab9e3d444501d78ad",
+        "columns": [
+          "userId"
+        ],
+        "referencedTable": "user",
+        "referencedColumns": [
+          "id"
+        ],
+        "onDelete": "CASCADE",
+        "onUpdate": "CASCADE"
+      },
+      {
+        "name": "FK_abf9d6280620db6bfc74a6782c7",
+        "columns": [
+          "contentId"
+        ],
+        "referencedTable": "content",
+        "referencedColumns": [
+          "id"
+        ],
+        "onDelete": "NO ACTION",
+        "onUpdate": "NO ACTION"
+      }
+    ]
+  }
+]

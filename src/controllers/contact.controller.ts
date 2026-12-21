@@ -17,7 +17,7 @@ const ContactController = {
         .status(200)
         .json({ message: "Contact email sent successfully" });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 };

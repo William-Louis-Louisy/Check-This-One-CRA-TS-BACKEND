@@ -8,6 +8,7 @@ import {
   JoinTable,
 } from "typeorm";
 import bcrypt from "bcrypt";
+import { UserRole } from "../middlewares/authorization.policy";
 import { List } from "./list.model";
 import { Content } from "./content.model";
 import { UnlockedBadge } from "./unlockedBadge.model";
@@ -19,54 +20,61 @@ export class User {
     throw new Error("Method not implemented.");
   }
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number;
 
   @Column({ nullable: false, name: "user_name", unique: true })
-  user_name: string;
+  user_name!: string;
 
   @Column({ nullable: false, name: "email", unique: true })
-  email: string;
+  email!: string;
 
-  @Column({ nullable: false, name: "password" })
-  password: string;
+  @Column({ nullable: false, name: "password", select: false })
+  password!: string;
+
+  @Column({ type: "varchar", length: 16, default: "user" })
+  role!: UserRole;
+
+  // A logout invalidates every previously issued JWT for this account.
+  @Column({ type: "int", unsigned: true, default: 0 })
+  session_version!: number;
 
   @Column({ type: "longtext", nullable: true, name: "avatar" })
-  avatar: string;
+  avatar!: string | null;
 
-  @Column({ nullable: true, name: "country" })
-  country: string;
+  @Column({ type: "varchar", nullable: true, name: "country" })
+  country!: string | null;
 
-  @Column({ nullable: true, name: "city" })
-  city: string;
+  @Column({ type: "varchar", nullable: true, name: "city" })
+  city!: string | null;
 
-  @Column({ nullable: true, name: "introduction" })
-  introduction: string;
+  @Column({ type: "varchar", nullable: true, name: "introduction" })
+  introduction!: string | null;
 
-  @Column({ nullable: true, name: "catchline" })
-  catchline: string;
+  @Column({ type: "varchar", nullable: true, name: "catchline" })
+  catchline!: string | null;
 
   @OneToMany(() => List, (list) => list.creator)
-  lists: List[];
+  lists!: List[];
 
   @ManyToMany(() => List, (list) => list.liked_by)
   @JoinTable()
-  liked_lists: List[];
+  liked_lists!: List[];
 
   @ManyToMany(() => Content, (content) => content.seen_by)
   @JoinTable()
-  seen_content: Content[];
+  seen_content!: Content[];
 
   @OneToMany(() => UnlockedBadge, (unlockedBadge) => unlockedBadge.user)
-  unlocked_badges: UnlockedBadge[];
+  unlocked_badges!: UnlockedBadge[];
 
   @OneToMany(() => Notification, (notification) => notification.user)
-  notifications: Notification[];
+  notifications!: Notification[];
 
-  @Column({ name: "reset_password_token", nullable: true })
-  reset_password_token: string;
+  @Column({ type: "varchar", name: "reset_password_token", nullable: true, select: false })
+  reset_password_token!: string | null;
 
-  @Column({ name: "reset_password_expires", nullable: true })
-  reset_password_expires: Date;
+  @Column({ type: "datetime", name: "reset_password_expires", nullable: true, select: false })
+  reset_password_expires!: Date | null;
 
   @BeforeInsert()
   async hashPassword() {

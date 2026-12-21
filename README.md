@@ -1,33 +1,24 @@
-# Check-This-One-CRA-TS-BACKEND
+# Check This One — API
 
-Check This One is an amazing web application that allows users to create and share lists of movies, TV shows, YouTube videos, and other media. The application uses a server-based architecture to store and manage data, with a user interface built using Create React App and application logic written in TypeScript.
+Backend Node.js 24 / Express / TypeScript strict / TypeORM / MySQL 5.7.44 (compatibilité production), migrations explicites et recettes isolées. Ce dépôt décrit le **candidat** CTO‑19 : il ne constitue pas une confirmation de son déploiement.
 
-## Installation
+- [Contrat HTTP OpenAPI 3.1](test/contracts/openapi.json) : 41 opérations, schémas, rôles, erreurs et exemples fictifs, utilisable hors ligne par un éditeur OpenAPI.
+- [Guide d'intégration API](docs/API.md) : cookie, CSRF, identité des médias, confidentialité, pagination et réponses historiques.
+- [Développement et contribution](docs/CONTRIBUTING.md) : vérifications reproductibles, variables, isolation, migrations et CI.
 
-To install and use Check This One, you will need Node.js and npm (the Node package manager) installed on your computer.
+## Démarrage de la recette (sans accès de production)
 
-1. Download or clone this GitHub repository onto your computer
-2. Navigate to the project directory using your terminal and run the command npm install to install all necessary dependencies
-3. Create a .env file in the root directory of the project and add an DATABASE_URL environment variable pointing to the URL of your PostgreSQL database (you can use an online database such as Heroku or one installed locally on your computer)
-4. Run the command npm run start:dev to start the development server
+Depuis le dossier API, avec Node 24 et npm, puis Docker Desktop démarré en mode Linux pour MySQL :
 
-## Usage
+```bash
+npm ci --no-fund --no-audit
+npm run lint
+npm test
+# Dans un shell Bash avec Docker Linux disponible :
+bash scripts/ci-docker-recipe.sh latin1
+bash scripts/ci-docker-recipe.sh utf8mb4
+```
 
-To use Check This One, follow these steps:
-1. Open your web browser and go to the URL http://localhost:3000 (or the URL of your development server)
-2. Create an account or log in to your existing account
-3. Create a new list by clicking the "New List" button and entering a title and description for your list
-4. Add items to your list using the "Add Item" form and selecting the content type (movie, TV show, YouTube video, etc.) and entering the URL or title of the item
-5. Share your list by sending the link to your friends
+Les recettes SQL créent leur propre réseau interne et leur base temporaire, utilisent exclusivement des comptes fictifs, capturent les e-mails et ne prennent pas les identifiants de production. Ne pas remplacer la cible de test par une adresse réelle.
 
-## Contributions
-If you would like to contribute to Check This One, please follow these steps:
-
-1. Fork this repository
-2. Create a new branch (git checkout -b my-new-feature)
-3. Commit your changes (git commit -am 'Add some feature')
-4. Push to the branch (git push origin my-new-feature)
-5. Create a new Pull Request
-
-## Acknowledgements
-I would like to thank everyone who has contributed to this project and helped make it possible. A big thank you to everyone who has submitted bug reports, suggested features, and contributed code.
+Les deux branches de recette GitHub sont distinctes des branches de production. Les workflows de recette n'effectuent aucune bascule CapRover ni publication Vercel.

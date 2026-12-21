@@ -1,4 +1,4 @@
-import { dataSource } from "../app";
+import { dataSource } from "../database/data-source";
 import { Badge } from "../models/badge.model";
 import { UnlockedBadge } from "../models/unlockedBadge.model";
 import { User } from "../models/user.model";

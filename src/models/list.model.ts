@@ -18,47 +18,47 @@ import { User } from "./user.model";
 export class List {
   // ID
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number;
 
   // LIST TYPE
-  @Column({ nullable: true, name: "type" })
-  type: string;
+  @Column({ type: "varchar", nullable: true, name: "type" })
+  type!: string | null;
 
   // LIST TITLE
   @Column({ nullable: false, name: "title" })
-  title: string;
+  title!: string;
 
   // LIST DESCRIPTION
   @Column({ nullable: false, name: "description" })
-  description: string;
+  description!: string;
 
   // LIST CREATION DATE
   @Column({ nullable: false, name: "creation_date" })
-  creation_date: Date;
+  creation_date!: Date;
 
   // LIST CREATOR
   @Column({ nullable: false, name: "creator_id" })
-  creator_id: number;
+  creator_id!: number;
 
   @ManyToOne((type) => User, (user) => user.lists)
   @JoinColumn({ name: "creatorId" })
-  creator: User;
+  creator!: User | null;
 
   // LIST TAGS
   @ManyToMany(() => Tag)
   @JoinTable()
-  tags: Tag[];
+  tags!: Tag[];
 
   // LIST LIKES
   @Column({ nullable: false, name: "likes" })
-  likes: number;
+  likes!: number;
 
   @ManyToMany(() => User, (user) => user.liked_lists)
-  liked_by: User[];
+  liked_by!: User[];
 
   // LIST PRIVACY
   @Column({ nullable: false, name: "privacy" })
-  privacy: string;
+  privacy!: string;
 
   // LIST ITEMS
   @ManyToMany((type) => Content, (content) => content.lists, {
@@ -66,5 +66,5 @@ export class List {
     cascade: true,
   })
   @JoinTable()
-  content: Content[];
+  content!: Content[];
 }

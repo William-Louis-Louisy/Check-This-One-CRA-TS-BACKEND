@@ -4,23 +4,23 @@ import { User } from "./user.model";
 @Entity()
 export class Notification {
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number;
 
   @Column()
-  message: string;
+  message!: string;
 
   @Column()
-  message_en: string;
+  message_en!: string;
 
   @Column()
-  seen: boolean;
+  seen!: boolean;
 
-  @Column({ nullable: true, default: null })
-  updated_at: Date | null;
+  @Column({ type: "datetime", nullable: true, default: null })
+  updated_at!: Date | null;
 
-  @Column({ nullable: true, default: null })
-  type: string | null;
+  @Column({ type: "varchar", nullable: true, default: null })
+  type!: string | null;
 
   @ManyToOne(() => User, (user) => user.notifications)
-  user: User;
+  user!: User;
 }

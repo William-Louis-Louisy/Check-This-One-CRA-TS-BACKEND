@@ -1,25 +1,28 @@
+import { readPagination } from "../validation/requests";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { dataSource } from "../app";
+import { randomUUID } from "crypto";
+import { clearSessionCookie, csrfTokenForSession, getSessionJwt, setSessionCookie } from "../middlewares/session";
+import { dataSource } from "../database/data-source";
 import { NextFunction, Request, Response } from "express";
 import {
   createUserService,
-  getListCountByUser,
-  getListCountByUserAndType,
-  getTotalLikesByUser,
   sendResetPasswordEmail,
   setResetPasswordToken,
   verifyResetPasswordToken,
 } from "../services/user.services";
 import { User } from "../models/user.model";
 import { List } from "../models/list.model";
+import { toAdminUser, toOwnUser, toPublicContent, toPublicUser, toList } from "../dto/api-response.dto";
 
 // CREATE TOKEN
 const maxAge = 3 * 24 * 60 * 60; // 3 days
-const createToken = (id: number, user_name: string) => {
-  return jwt.sign({ id, user_name }, process.env.JWT_SECRET as string, {
-    expiresIn: maxAge,
-  });
+const createToken = (user: User) => {
+  return jwt.sign(
+    { id: user.id, user_name: user.user_name, sv: user.session_version ?? 0, jti: randomUUID() },
+    process.env.JWT_SECRET as string,
+    { expiresIn: maxAge, algorithm: "HS256" }
+  );
 };
 
 const QRCode = require("qrcode");
@@ -65,7 +68,7 @@ const UserController = {
         where: { user_name: user_name },
       });
       if (userNameExists) {
-        return res.status(400).json({ message: "Username already taken" });
+        return res.status(409).json({ message: "Username already taken" });
       }
 
       // CHECK IF USER ALREADY EXISTS
@@ -73,22 +76,17 @@ const UserController = {
         where: { email: email },
       });
       if (userExists) {
-        return res.status(400).json({ message: "Email already taken" });
+        return res.status(409).json({ message: "Email already taken" });
       }
 
       const user = await createUserService(req.body);
-      // CREATE TOKEN
-      const token = createToken(user.id, user.user_name);
-
-      res.cookie("jwt", token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        domain: ".localhost",
+      // Registration does not implicitly authenticate a new browser.
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(200).json({
+        user: { ...toOwnUser(user), role: "user" },
       });
-
-      return res.status(200).json({ user, token });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 
@@ -114,7 +112,7 @@ const UserController = {
       await dataSource.getRepository(User).save(user);
       return res.status(200).json({ message: "User updated" });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 
@@ -140,25 +138,25 @@ const UserController = {
         return res.status(404).json({ message: "User not found" });
       }
 
-      // RETURN USER WITHOUT PASSWORD AND ID
+      const isOwner = req.auth?.userId === user.id;
+      const canSeeAccount = isOwner || req.auth?.role === "admin";
       return res.status(200).json({
         user: {
-          id: user.id,
-          user_name: user.user_name,
-          avatar: user.avatar,
-          country: user.country,
-          city: user.city,
-          catchline: user.catchline,
-          introduction: user.introduction,
-          email: user.email,
-          listsCount: userLists.length,
+          ...toPublicUser(user),
+          ...(canSeeAccount ? { email: user.email } : {}),
+          ...(isOwner ? { role: user.role } : {}),
+          listsCount: canSeeAccount ? userLists.length : publicUserLists.length,
           publicListsCount: publicUserLists.length,
-          seenContentCount: user.seen_content.length,
-          seenContent: user.seen_content,
+          ...(isOwner
+            ? {
+                seenContentCount: user.seen_content.length,
+                seenContent: user.seen_content.map(toPublicContent),
+              }
+            : {}),
         },
       });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 
@@ -170,46 +168,69 @@ const UserController = {
       // Find the user matching the user mail
       const user = await dataSource
         .getRepository(User)
-        .findOne({ where: { email: email } });
+        .createQueryBuilder("user")
+        .addSelect("user.password")
+        .where("user.email = :email", { email })
+        .getOne();
       // If the user is not found, return an error
       if (!user) {
-        return res.status(404).json({ message: "User not found" });
+        return res.status(401).json({ message: "Invalid email or password" });
       }
       // If the user is found, compare the password using bcrypt
       const passwordMatch = await bcrypt.compare(password, user.password);
       // If the password doesn't match, return an error
       if (!passwordMatch) {
-        return res.status(401).json({ message: "Password is incorrect" });
+        return res.status(401).json({ message: "Invalid email or password" });
       }
-      // If the password matches, generate a JWT
-      const token = createToken(user.id, user.user_name);
-      // Send the JWT back to the client
-      res.cookie("jwt", token, { httpOnly: true });
-      res.cookie("user", user, { httpOnly: true });
+      // Credentials remain in an HttpOnly host-only cookie, never JSON.
+      const token = createToken(user);
+      setSessionCookie(res, token);
+      res.setHeader("Cache-Control", "no-store");
       return res.status(200).json({
-        user: {
-          id: user.id,
-          user_name: user.user_name,
-          avatar: user.avatar,
-          country: user.country,
-          city: user.city,
-          catchline: user.catchline,
-          introduction: user.introduction,
-          email: user.email,
-        },
-        token,
+        user: toOwnUser(user),
+        csrfToken: csrfTokenForSession(token),
       });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
+  },
+
+  // CURRENT SESSION (also used to restore login after a page reload)
+  getSession: async (req: Request, res: Response, next: NextFunction) => {
+    const jwt = getSessionJwt(req);
+    if (!req.auth || !jwt) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+    const user = req.authenticatedUser;
+    if (!user || user.id !== req.auth.userId) return res.status(401).json({ message: "Authentication required" });
+    res.setHeader("Cache-Control", "private, no-store");
+    return res.status(200).json({
+      user: toOwnUser(user),
+      csrfToken: csrfTokenForSession(jwt),
+    });
   },
 
   // LOGOUT USER
   logoutUser: async (req: Request, res: Response, next: NextFunction) => {
-    return res
-      .clearCookie("access_token", { domain: ".localhost" })
-      .status(200)
-      .json({ status: 200, message: "Logout successful" });
+    try {
+      if (!req.auth) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+      // Atomic increment invalidates JWTs issued with an older sv claim.
+      const result = await dataSource
+        .getRepository(User)
+        .increment({ id: req.auth.userId }, "session_version", 1);
+
+      if (result.affected !== 1) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      clearSessionCookie(res);
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(200).json({ status: 200, message: "Logout successful" });
+    } catch (error) {
+      return next(error);
+    }
   },
 
   // REQUEST RESET PASSWORD
@@ -226,14 +247,14 @@ const UserController = {
       }
 
       // Set the reset password token and expiration date for the user
-      const { user, reset_password_token } = await setResetPasswordToken(email);
+      const reset = await setResetPasswordToken(email);
 
       // Send an email to the user with the reset password link (implemented in the next step)
-      await sendResetPasswordEmail(user, reset_password_token, lang);
+      if (reset) await sendResetPasswordEmail(reset.user, reset.reset_password_token, lang);
 
       return res.status(200).json({ message: "Reset password email sent" });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 
@@ -254,16 +275,34 @@ const UserController = {
         return res.status(400).json({ message: "Invalid token" });
       }
 
-      // Set the new password for the user
-      user.password = await bcrypt.hash(password, 10);
-      user.reset_password_token = null;
-      user.reset_password_expires = null;
+      if (!passwordRegex.test(password)) {
+        return res.status(400).json({ message: "Invalid password format" });
+      }
 
-      await dataSource.getRepository(User).save(user);
+      const passwordHash = await bcrypt.hash(password, 10);
+      // One atomic UPDATE prevents reusing a reset link and invalidates
+      // previously issued access tokens on all devices.
+      const result = await dataSource
+        .createQueryBuilder()
+        .update(User)
+        .set({
+          password: passwordHash,
+          reset_password_token: null,
+          reset_password_expires: null,
+          session_version: () => "session_version + 1",
+        })
+        .where(
+          "id = :userId AND reset_password_token = :token AND reset_password_expires > NOW()",
+          { userId: user.id, token }
+        )
+        .execute();
+      if (result.affected !== 1) {
+        return res.status(400).json({ message: "Invalid token" });
+      }
 
       return res.status(200).json({ message: "Password reset successful" });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 
@@ -275,39 +314,26 @@ const UserController = {
   ) => {
     try {
       // Get pagination options from query
-      const limit = parseInt(req.query.limit as string) || 10;
-      const page = parseInt(req.query.page as string) || 1;
-      const paginate = req.query.paginate !== "false";
-      const validLimits = [10, 20, 50, 100];
-
-      // Validate the limit value
-      if (!validLimits.includes(limit) && paginate) {
-        return res.status(400).json({
-          message:
-            "Invalid limit value. It should be one of these values: 10, 20, 50, 100.",
-        });
-      }
+      const { limit, page, paginate, offset } = readPagination(req.query);
 
       const userId = parseInt(req.params.id);
       const userRepository = dataSource.getRepository(User);
       const user = await userRepository.findOne({
         where: { id: userId },
-        relations: [
-          "liked_lists",
-          "liked_lists.content",
-          "liked_lists.content.seen_by",
-        ],
+        relations: ["liked_lists", "liked_lists.content", "liked_lists.tags", "liked_lists.liked_by"],
       });
 
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
 
-      const lists = user.liked_lists;
+      // Public profile activity must not disclose private liked lists.
+      const canSeeAll = req.auth?.userId === userId || req.auth?.role === "admin";
+      const lists = user.liked_lists.filter((list) => canSeeAll || list.privacy === "public");
 
       // Order the lists by creation date
       const sortedLists = lists.sort((a, b) => {
-        return b.creation_date.getTime() - a.creation_date.getTime();
+        return b.creation_date.getTime() - a.creation_date.getTime() || b.id - a.id;
       });
 
       // Paginate the lists
@@ -315,7 +341,7 @@ const UserController = {
       const totalPage = paginate ? Math.ceil(total / limit) : 1;
 
       const paginatedLists = paginate
-        ? sortedLists.slice((page - 1) * limit, page * limit)
+        ? sortedLists.slice(offset, offset + limit)
         : sortedLists;
 
       // Generate qrcodes for each list
@@ -323,7 +349,7 @@ const UserController = {
         paginatedLists.map(async (list) => {
           const url = `https://checkthisone.vercel.app/listDetails/${list.id}`;
           const qrCodeDataURL = await generateQRCodeDataURL(url);
-          return { ...list, qrCodeDataURL };
+          return { ...toList(list), qrCodeDataURL };
         })
       );
 
@@ -331,7 +357,7 @@ const UserController = {
         .status(200)
         .json({ lists: listsWithQRCodes, total: total, totalPage: totalPage });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 
@@ -342,14 +368,14 @@ const UserController = {
       const users = await userRepository.find({
         relations: ["liked_lists", "lists"],
       });
-      return res.status(200).json({ users });
+      return res.status(200).json({ users: users.map(toAdminUser) });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 
   // CHECK USERNAME AVAILABILITY
-  checkUsernameAvailability: async (req: Request, res: Response) => {
+  checkUsernameAvailability: async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { user_name } = req.query;
 
@@ -372,12 +398,12 @@ const UserController = {
         return res.status(200).json({ available: true });
       }
     } catch (error) {
-      return res.status(500).json({ message: error.message });
+      return next(error);
     }
   },
 
   // CHECK EMAIL AVAILABILITY
-  checkEmailAvailability: async (req: Request, res: Response) => {
+  checkEmailAvailability: async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { email } = req.query;
 
@@ -400,12 +426,12 @@ const UserController = {
         return res.status(200).json({ available: true });
       }
     } catch (error) {
-      return res.status(500).json({ message: error.message });
+      return next(error);
     }
   },
 
   // GET ALL BADGES OF A USER
-  getAllBadgesOfUser: async (req: Request, res: Response) => {
+  getAllBadgesOfUser: async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userId = parseInt(req.params.id);
       const userRepository = dataSource.getRepository(User);
@@ -424,34 +450,34 @@ const UserController = {
 
       return res.status(200).json({ badges });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 
   // GET USER STATS
-  getUserStats: async (req: Request, res: Response) => {
+  getUserStats: async (req: Request, res: Response, next: NextFunction) => {
     try {
       // Get user id from request
       const userId = parseInt(req.params.id);
 
-      // Get list count
-      const listCount = await getListCountByUser(userId);
+      // Avoid leaking private-list activity through public statistics.
+      const canSeePrivate =
+        req.auth?.userId === userId || req.auth?.role === "admin";
+      const lists = await dataSource.getRepository(List).find({
+        where: canSeePrivate
+          ? { creator_id: userId }
+          : { creator_id: userId, privacy: "public" },
+      });
 
-      // Get list count by category
-      const moviesListCount = await getListCountByUserAndType(userId, "movie");
-      const showsListCount = await getListCountByUserAndType(userId, "show");
-      const podcastsListCount = await getListCountByUserAndType(
-        userId,
-        "podcast"
-      );
-      const youtubesListCount = await getListCountByUserAndType(
-        userId,
-        "youtube"
-      );
-      const mixedListCount = await getListCountByUserAndType(userId, "mixed");
-
-      // Get likes count
-      const likesCount = await getTotalLikesByUser(userId);
+      const listCount = lists.length;
+      const countType = (type: string): number =>
+        lists.filter((list) => list.type === type).length;
+      const moviesListCount = countType("movie");
+      const showsListCount = countType("show");
+      const podcastsListCount = countType("podcast");
+      const youtubesListCount = countType("youtube");
+      const mixedListCount = countType("mixed");
+      const likesCount = lists.reduce((total, list) => total + list.likes, 0);
 
       return res.status(200).json({
         listCount,
@@ -463,7 +489,7 @@ const UserController = {
         likesCount,
       });
     } catch (error) {
-      return res.status(400).json({ message: error.message });
+      return next(error);
     }
   },
 };

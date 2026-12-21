@@ -5,14 +5,14 @@ import { User } from "./user.model";
 @Entity()
 export class UnlockedBadge {
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number;
 
   @ManyToOne(() => User, (user) => user.unlocked_badges)
-  user: User;
+  user!: User;
 
   @ManyToOne(() => Badge, (badge) => badge.unlocked_badges)
-  badge: Badge;
+  badge!: Badge;
 
   @Column({ type: "timestamp", default: () => "CURRENT_TIMESTAMP" })
-  unlocked_at: Date;
+  unlocked_at!: Date;
 }
