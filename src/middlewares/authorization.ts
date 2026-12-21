@@ -16,6 +16,7 @@ declare global {
   namespace Express {
     interface Request {
       auth?: AuthPrincipal;
+      authenticatedUser?: User;
     }
   }
 }
@@ -56,6 +57,8 @@ const resolvePrincipal = async (
     return undefined;
   }
 
+  // Request-scoped only: session restoration can reuse the already verified row.
+  req.authenticatedUser = user;
   return {
     userId: user.id,
     role: user.role === "admin" ? "admin" : "user",
@@ -63,6 +66,8 @@ const resolvePrincipal = async (
 };
 
 export const authenticate: RequestHandler = async (req, res, next) => {
+  // Rejected or revoked sessions, as well as successful sessions, must not be cached.
+  res.setHeader("Cache-Control", "private, no-store");
   try {
     const auth = await resolvePrincipal(req);
     if (!auth) {
@@ -73,8 +78,6 @@ export const authenticate: RequestHandler = async (req, res, next) => {
       return res.status(403).json({ message: "Invalid CSRF token" });
     }
     req.auth = auth;
-    // Authenticated responses must not be cached by a same-origin proxy/CDN.
-    res.setHeader("Cache-Control", "private, no-store");
     next();
   } catch (error) {
     next(error);

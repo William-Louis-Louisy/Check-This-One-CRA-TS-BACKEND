@@ -2,6 +2,9 @@
 const assert = require("node:assert/strict");
 const { randomBytes } = require("node:crypto");
 const { once } = require("node:events");
+const {assertResponse,matchOperation,spec} = require("./contracts/verify.cjs");
+const coveredOperations=new Set();
+const successfulOperations=new Set();
 const mysql = require("mysql2/promise");
 
 // Fail closed: never run tests against any existing/non-loopback database.
@@ -65,6 +68,10 @@ async function main() {
       const json = await r.json();
       assert.equal(r.status, status, `${method} ${path.split("?")[0]}: ${JSON.stringify(json)}`);
       assert.match(r.headers.get("content-type"), /application\/json/);
+      assertResponse(method,path,r.status,json,r.headers);
+      const op=matchOperation(method,path).operation.operationId;
+      coveredOperations.add(op);
+      if(r.status===200)successfulOperations.add(op);
       n++;
       return { json, headers:r.headers };
     }
@@ -83,7 +90,7 @@ async function main() {
     await register({...aliceInput, user_name: []}, 400);
     await request("POST", "/login", 400, "{not-json", undefined, {}, true);
     await request("POST", "/login", 415, "text", undefined, {"Content-Encoding":"unsupported"}, true);
-    await get("/session", 401);
+    assert.match((await get("/session", 401)).headers.get("cache-control"), /private, no-store/);
     async function login(input) {
       const r = await request("POST", "/login", 200, {email:input.email, password:input.password});
       assert.match(r.headers.get("set-cookie"), /HttpOnly/i);
@@ -96,7 +103,14 @@ async function main() {
     const a = await login(aliceInput);
     const b = await login(bobInput);
     const root = await login(adminInput);
-    assert.match((await get("/session", 200, a)).headers.get("cache-control"), /no-store/);
+    const repo = dataSource.getRepository(User);
+    const findOne = repo.findOne;
+    let lookups=0;
+    repo.findOne=async function(...args) {lookups++; return findOne.apply(this,args);};
+    try {
+      assert.match((await get("/session", 200, a)).headers.get("cache-control"), /private, no-store/);
+      assert.equal(lookups,1,"Session restoration reuses the already authorized user lookup");
+    } finally {repo.findOne=findOne;}
     await get("/users/getAll", 403, a);
     await get("/users/getAll", 200, root);
     await request("PUT", `/update/${bob.id}`, 403, {city:"Lyon"}, a);
@@ -105,6 +119,12 @@ async function main() {
     await get("/user/123letters", 400);
     await get("/users/check-username-availability?user_name=AliceFixture", 200);
     await get("/users/check-email-availability?email=a&email=b", 400);
+    await get("/users/check-email-availability?email=fixture%40example.test",200);
+    const publicProfile=(await get(`/user/${alice.id}`,200)).json.user;
+    assert(!("email" in publicProfile)&&!("role" in publicProfile));
+    assert.equal((await get(`/user/${alice.id}`,200,a)).json.user.email,aliceInput.email);
+    await get(`/user/${alice.id}/stats`,200);
+    await get(`/user/${alice.id}/badges`,200);
 
     const badge = {name:"Débutant",name_en:"Newbie",description:"Un",description_en:"One",icon:"star"};
     await request("POST","/badge",403,badge,a);
@@ -115,6 +135,18 @@ async function main() {
     await request("POST","/badge",409,badge,root);
     await request("DELETE","/badge/999",404,undefined,root);
     await get("/badges",200);
+    const unusedBadge=(await request("POST","/badge",200,{...badge,name:"Fixture-only badge",name_en:"Fixture-only English"},root)).json.badge.id;
+    await request("DELETE",`/badge/${unusedBadge}`,200,undefined,root);
+    // Verify the admin HTTP contract without launching unbounded asynchronous work.
+    const badgeServices=require("../build/src/services/badge.services");
+    const verifyBadges=badgeServices.checkAllBadgesForAllUsers;
+    let scheduled=0;
+    badgeServices.checkAllBadgesForAllUsers=async()=>{scheduled++;};
+    try {
+      await request("POST","/check-badges",403,undefined,a);
+      await request("POST","/check-badges",200,undefined,root);
+      assert.equal(scheduled,1);
+    } finally {badgeServices.checkAllBadgesForAllUsers=verifyBadges;}
 
     const createPath = `/list/create/${alice.id}`;
     const tags = [{name:"Drama",name_fr:"Drame"},{name:"Émotion",name_fr:"Émotion"}];
@@ -155,6 +187,8 @@ async function main() {
     await request("DELETE",`${addPath}/${film.id}`,200,undefined,a);
     await request("DELETE",`${addPath}/${film.id}`,404,undefined,a);
     assert.equal((await get(addPath,200)).json.content[0].id,show.id);
+    await request("DELETE",`/content/${film.id}`,200,undefined,root);
+    await get("/lists/getByProviderId/124834?type=show&source=tmdb",200);
 
     // Search with a multi-tag match, a different tag, a private match,
     // a literal wildcard, and enough results to cross a page boundary.
@@ -193,6 +227,13 @@ async function main() {
     await request("PUT",`/list/${list.id}/like/${bob.id}`,200,undefined,b);
     assert.equal((await get(`/user/${bob.id}/lists?limit=10`,200,b)).json.lists[0].id,list.id);
     await get("/lists/getMostLiked",200);
+    await get("/lists/getTotalLikes",200);
+    await get(`/list/${list.id}/likes`,200);
+    await get("/lists/getAllPublic",200);
+    await get("/lists/getAll",200,root);
+    const removable=await lists.findOneByOrFail({title:"Ciné X LOT wildcard"});
+    await request("DELETE",`/list/${removable.id}`,200,undefined,a);
+    await get(`/lists/getByUserId/${alice.id}?paginate=false`,200,a);
 
     await request("POST","/contact",400,{email:"bad",subject:"test",message:"test"});
     await request("POST","/contact",200,{email:alice.email,subject:"Fixture",message:"Fixture"});
@@ -204,10 +245,10 @@ async function main() {
     const token = messages[1].text.match(/reset-password\/([a-f0-9]{64})/)[1];
     await request("POST","/reset-password/confirm",200,{token,password:"Fixture456!"});
     await request("POST","/reset-password/confirm",400,{token,password:"Fixture456!"});
-    await get("/session",401,a);
+    assert.match((await get("/session",401,a)).headers.get("cache-control"), /private, no-store/);
     const newSession = await login({...aliceInput,password:"Fixture456!"});
     await request("POST","/logout",200,undefined,newSession);
-    await get("/session",401,newSession);
+    assert.match((await get("/session",401,newSession)).headers.get("cache-control"), /private, no-store/);
 
     await require("./cto10-start.cjs")();
 
@@ -254,7 +295,10 @@ async function main() {
       const r = await get(route,500,root);
       assert.deepEqual(r.json,{message:"Internal server error"});
     }
-    console.log(`CTO10/14 HTTP: ${n} responses checked against MySQL ${version}; mail captured, no external sends.`);
+    const expectedOperations=Object.values(spec.paths).flatMap(methods=>Object.values(methods).map(op=>op.operationId)).sort();
+    assert.deepEqual([...coveredOperations].sort(),expectedOperations);
+    assert.deepEqual([...successfulOperations].sort(),expectedOperations);
+    console.log(`CTO19 HTTP: ${n} responses checked against MySQL ${version}; ${successfulOperations.size}/${expectedOperations.length} declared operations success contract. Mail captured; background badge start stubbed; no external sends.`);
   } finally {
     if (server) await new Promise(resolve => server.close(resolve));
     if (dataSource.isInitialized) await dataSource.destroy();

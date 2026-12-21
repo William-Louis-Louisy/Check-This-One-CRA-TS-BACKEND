@@ -125,9 +125,11 @@ export const setResetPasswordToken = async (email: string) => {
 export const sendResetPasswordEmail = async (
   user: User,
   token: string,
-  lang: string
+  lang: string | undefined
 ) => {
   try {
+    const from = process.env.EMAIL_USER;
+    if (!from) throw new Error("Missing mail configuration");
     const resetPasswordUrl = `${process.env.FRONTEND_URL}/reset-password/${token}`;
 
     let msg;
@@ -135,14 +137,14 @@ export const sendResetPasswordEmail = async (
     if (lang === "fr") {
       msg = {
         to: user.email,
-        from: process.env.EMAIL_USER,
+        from,
         subject: "Réinitialisez votre mot de passe",
         text: `Bonjour ${user.user_name}! Vous recevez cet e-mail parce que vous (ou quelqu'un d'autre) avez demandé la réinitialisation du mot de passe de votre compte. Veuillez cliquer sur le lien suivant ou le coller dans votre navigateur pour terminer la procédure:\n\n${resetPasswordUrl}\n\nSi vous n'avez pas fait cette demande, veuillez ignorer cet e-mail et votre mot de passe restera inchangé.`,
       };
     } else {
       msg = {
         to: user.email,
-        from: process.env.EMAIL_USER,
+        from,
         subject: "Reset your password",
         text: `Hi ${user.user_name}! You are receiving this email because you (or someone else) have requested the reset of the password for your account. Please click on the following link, or paste this into your browser to complete the process:\n\n${resetPasswordUrl}\n\nIf you did not request this, please ignore this email and your password will remain unchanged.`,
       };

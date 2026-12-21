@@ -143,3 +143,15 @@ test("Express 4 async route forwards rejected promise",async()=>{
   const error=new Error("fixture");
   await new Promise(resolve=>asyncRoute(async()=>{throw error;} )({}, {}, e=>{a.equal(e,error);resolve()}));
 });
+test("anonymous protected responses are private and non-cacheable before authentication",async()=>{
+ const {authenticate}=require("../build/src/middlewares/authorization");
+ const headers={};
+ let status,body;
+ await authenticate({cookies:{},headers:{},method:"GET"},{
+   setHeader:(key,value)=>{headers[key]=value;},
+   status:value=>{status=value;return {json:value=>{body=value;}};}
+ },error=>{throw error||new Error("Unexpected authentication success");});
+ a.equal(status,401);
+ a.equal(headers["Cache-Control"],"private, no-store");
+ a.equal(body.message,"Authentication required");
+});

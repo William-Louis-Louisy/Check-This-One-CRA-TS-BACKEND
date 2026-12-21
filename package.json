@@ -8,7 +8,7 @@
     "build": "tsc",
     "db:migrate": "node scripts/migrate-typeorm.cjs",
     "start:local": "ts-node-dev src/app.ts",
-    "test": "npm run build && npm run test:unit",
+    "test": "npm run build && npm run test:unit && npm run test:schema && npm run docs:check",
     "test:security": "npm run test:unit",
     "db:cto01": "node scripts/migrate-cto01-role.cjs",
     "db:cto03": "node scripts/migrate-cto03-session.cjs",
@@ -18,7 +18,10 @@
     "test:unit": "node --test test/cto11-unit.cjs test/cto14-unit.cjs",
     "test:integration": "node test/cto10-http.cjs",
     "lint": "eslint src db-config.ts test scripts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:schema": "node test/cto15-schema.cjs",
+    "docs:generate": "node scripts/generate-openapi.cjs",
+    "docs:check": "node scripts/generate-openapi.cjs --check && node --test test/cto19-contract.cjs"
   },
   "author": "",
   "license": "ISC",

@@ -8,11 +8,12 @@ interface IContactForm {
 
 export const sendContactEmail = async (formData: IContactForm) => {
   try {
+    const from = process.env.EMAIL_USER;
+    const to = process.env.MAIL_TRANSPORT === "resend" ? process.env.CONTACT_EMAIL_TO?.trim() : from;
+    if (!from || !to) throw new Error("Missing mail configuration");
     const msg = {
-      to: process.env.MAIL_TRANSPORT === "resend"
-        ? process.env.CONTACT_EMAIL_TO?.trim()
-        : process.env.EMAIL_USER,
-      from: process.env.EMAIL_USER,
+      to,
+      from,
       replyTo: formData.email,
       subject: formData.subject,
       text: formData.message,

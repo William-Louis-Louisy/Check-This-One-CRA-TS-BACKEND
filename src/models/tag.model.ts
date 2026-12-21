@@ -4,14 +4,14 @@ import { List } from "./list.model";
 @Entity()
 export class Tag {
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number;
 
   @Column()
-  name: string;
+  name!: string;
 
   @Column()
-  name_fr: string;
+  name_fr!: string;
 
   @ManyToMany((type) => List, (list) => list.tags)
-  lists: List[];
+  lists!: List[];
 }

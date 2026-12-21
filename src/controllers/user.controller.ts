@@ -201,11 +201,9 @@ const UserController = {
     if (!req.auth || !jwt) {
       return res.status(401).json({ message: "Authentication required" });
     }
-    const user = await dataSource.getRepository(User).findOne({
-      where: { id: req.auth.userId },
-    });
-    if (!user) return res.status(401).json({ message: "Authentication required" });
-    res.setHeader("Cache-Control", "no-store");
+    const user = req.authenticatedUser;
+    if (!user || user.id !== req.auth.userId) return res.status(401).json({ message: "Authentication required" });
+    res.setHeader("Cache-Control", "private, no-store");
     return res.status(200).json({
       user: toOwnUser(user),
       csrfToken: csrfTokenForSession(jwt),

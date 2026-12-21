@@ -4,23 +4,23 @@ import { UnlockedBadge } from "./unlockedBadge.model";
 @Entity()
 export class Badge {
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number;
 
   @Column({ unique: true })
-  name: string;
+  name!: string;
 
   @Column({ unique: true })
-  name_en: string;
+  name_en!: string;
 
   @Column()
-  description: string;
+  description!: string;
 
   @Column()
-  description_en: string;
+  description_en!: string;
 
   @Column()
-  icon: string;
+  icon!: string;
 
   @OneToMany(() => UnlockedBadge, (unlockedBadge) => unlockedBadge.badge)
-  unlocked_badges: UnlockedBadge[];
+  unlocked_badges!: UnlockedBadge[];
 }

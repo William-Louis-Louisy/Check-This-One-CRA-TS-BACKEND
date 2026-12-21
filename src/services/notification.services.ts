@@ -27,7 +27,7 @@ export const createNotification = async (
     notification.message_en = message_en;
     notification.seen = false;
     notification.user = user;
-    notification.type = type;
+    notification.type = type ?? null;
 
     await notificationRepository.save(notification);
 

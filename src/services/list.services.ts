@@ -52,7 +52,7 @@ export const addContentToListService = async (listId: number, data: any) => {
 
 export const calculateCompletionPercentage = (
   list: List,
-  user?: User
+  user?: User | null
 ): number => {
   if (!user) {
     return 0;

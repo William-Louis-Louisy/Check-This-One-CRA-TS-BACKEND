@@ -11,30 +11,30 @@ import { User } from "./user.model";
 @Entity()
 export class Content {
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number;
 
-  @Column({ nullable: true, name: "provider_id" })
-  provider_id: number;
+  @Column({ type: "int", nullable: true, name: "provider_id" })
+  provider_id!: number | null;
 
-  @Column({ nullable: true, name: "provider_id_string" })
-  provider_id_string: string;
+  @Column({ type: "varchar", nullable: true, name: "provider_id_string" })
+  provider_id_string!: string | null;
 
   @Column({ nullable: false, name: "title" })
-  title: string;
+  title!: string;
 
   @Column({ nullable: false, name: "poster_path" })
-  poster_path: string;
+  poster_path!: string;
 
   @Column({ nullable: false, name: "type" })
-  type: string;
+  type!: string;
 
   @Column({ nullable: false, name: "seen" })
-  seen: number;
+  seen!: number;
 
   @ManyToMany(() => User, (user) => user.seen_content)
-  seen_by: User[];
+  seen_by!: User[];
 
   @ManyToMany((type) => List)
   @JoinTable()
-  lists: List[];
+  lists!: List[];
 }
